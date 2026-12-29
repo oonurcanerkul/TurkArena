@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Türk Arena</title>
+  <meta name="claude:search" content="Türk Arena, telefonda oynanan bir dövüş oyunudur. Kahramanını seç, meydana çık ve iki tur kazan.">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="app">
+    <section id="menu" class="panel">
+      <header class="brand">
+        <div class="brand-mark" aria-hidden="true">⚔</div>
+        <div><h1>Türk Arena</h1><p>Er meydanına hoş geldin</p></div>
+      </header>
+
+      <section class="picker">
+        <h2>Kahramanını seç</h2>
+        <div id="heroes" class="heroes"></div>
+      </section>
+
+      <section class="menu-actions">
+        <button id="makeRoom" class="primary">Oda kur</button>
+        <div class="join-row">
+          <input id="roomCode" maxlength="4" autocomplete="off" inputmode="text" placeholder="Oda kodu" aria-label="Oda kodu">
+          <button id="joinRoom">Koda katıl</button>
+        </div>
+        <div class="ai-row">
+          <button id="vsAI" class="primary">Bilgisayara karşı</button>
+          <label for="aiLevel">Düzey</label>
+          <select id="aiLevel">
+            <option value="cirak">Çırak</option>
+            <option value="kalfa">Kalfa</option>
+            <option value="usta">Usta</option>
+          </select>
+        </div>
+      </section>
+      <p id="menuStatus" class="status" role="status"></p>
+    </section>
+
+    <section id="game" class="game hidden">
+      <div class="hud">
+        <div class="fighter-hud" id="hud0">
+          <div class="name-line"><strong id="name0">Kahraman</strong><span id="hpText0">0</span></div>
+          <div class="bar"><i id="hp0"></i></div>
+          <div class="bar energy"><i id="en0"></i></div>
+        </div>
+        <div class="match-hud">
+          <div class="round-pips"><span id="pip00"></span><span id="pip01"></span><b id="timer">75</b><span id="pip10"></span><span id="pip11"></span></div>
+          <div id="connection" class="connection">Bağlantı bekleniyor</div>
+        </div>
+        <div class="fighter-hud right" id="hud1">
+          <div class="name-line"><strong id="name1">Rakip</strong><span id="hpText1">0</span></div>
+          <div class="bar"><i id="hp1"></i></div>
+          <div class="bar energy"><i id="en1"></i></div>
+        </div>
+      </div>
+
+      <canvas id="arena" aria-label="Dövüş alanı"></canvas>
+      <div id="toast" class="toast hidden" role="status"></div>
+
+      <div class="controls">
+        <div class="stick-zone">
+          <div id="stick" class="stick" aria-label="Yön çubuğu"><i></i></div>
+          <small>Yürü</small>
+        </div>
+        <div class="fight-controls">
+          <button class="control dodge" data-press="dodge">Kaçın</button>
+          <button class="control block" data-block>Blok</button>
+          <button class="control light" data-press="light">Hafif</button>
+          <button class="control heavy" data-press="heavy">Ağır</button>
+          <button class="control skill" data-press="s1"><span>S1</span><small id="cost-s1"></small></button>
+          <button class="control skill" data-press="s2"><span>S2</span><small id="cost-s2"></small></button>
+          <button class="control skill special" data-press="special"><span>Özel</span><small id="cost-special"></small></button>
+        </div>
+      </div>
+      <div class="game-bottom">
+        <button id="soundToggle" class="sound-toggle" aria-label="Sesi kapat">Ses açık</button>
+        <button id="rematch" class="hidden">Yeniden maç</button>
+        <button id="backMenu" class="hidden">Menüye dön</button>
+      </div>
+      <div id="rotate" class="rotate"><div>↻</div><strong>Telefonu çevir</strong><span>Türk Arena yatay ekranda oynanır.</span></div>
+    </section>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

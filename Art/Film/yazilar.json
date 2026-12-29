@@ -1,0 +1,16 @@
+{
+ "kart": {
+  "acilis": ["HER MASALIN BİR KAHRAMANI VARDIR.", 54, 7],
+  "acilis2": ["ÜÇÜ DE KAYBETTİ.", 54, 7],
+  "kapanis": ["YAKINDA", 58, 22]
+ },
+ "alt": {
+  "keloglan": ["Ölme…", "Aykızım.", "Ölme…"],
+  "hoca": ["Bu sefer…", "Tutmadı."],
+  "battal": ["Kalkanım herkese yetti.", "Bir sana yetmedi…", "Aşkarım."],
+  "evren": ["Üç evren düştü."],
+  "meydan": ["Geriye tek meydan kaldı."],
+  "tutarsa": ["Ya… tutarsa?"],
+  "saka": ["Kazanan, kazanı alır."]
+ }
+}

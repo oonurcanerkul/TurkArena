@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000;overflow:hidden"><canvas id="e" width="2560" height="1600" style="display:block"></canvas>
+<script src="kabart.js"></script><script>
+// 3. örnek: sırlı çini. Kobalt levha, beyaz bordür, parlak seramik tuşlar, mercan kırmızısı vurgu
+need([DIR + 'battal_menu.png', ...FILES.map(f => DIR + 'T_Yuz_' + f + '.png')]);
+boot(() => {
+	const S = ct(document.getElementById('e')), bg = load(DIR + 'battal_menu.png'), faces = FILES.map(f => load(DIR + 'T_Yuz_' + f + '.png'));
+	S.drawImage(bg, 0, 0, W, H);
+	const WHITE = '#e9e6da', COB = '#0a2a80', DEEP = '#071f5c', TUR = '#17a3a4', RED = '#cf3a22', FONT = '"Palatino Linotype"', w = 1130, h = 1500, R = new Relief(w, h); R.wobble = 1.5;
+	const petal = (c, x, y, a, l, b) => { c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(b, -l * .25, b * .9, -l * .75, 0, -l); c.bezierCurveTo(-b * .9, -l * .75, -b, -l * .25, 0, 0); c.fill(); c.restore(); };
+	/** Lale: ortada sivri, yanlarda dışa kıvrılan yapraklar. */
+	const tulip = (c, x, y, a, s, pass) => { c.save(); c.translate(x, y); c.rotate(a); if (pass === 0) { for (const d of [-1, 1]) { c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(d * s * .55, -s * .05, d * s * .30, -s * .62, d * s * .52, -s * 1.02); c.bezierCurveTo(d * s * .10, -s * .80, d * s * .06, -s * .35, 0, 0); c.fill(); } petal(c, 0, 0, 0, s * .98, s * .26); } else if (pass === 1) { petal(c, 0, -s * .12, 0, s * .52, s * .10); } else { c.lineWidth = s * .08; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, s * .42); c.stroke(); for (const d of [-1, 1]) petal(c, 0, s * .40, d * .95, s * .72, s * .15); } c.restore(); };
+
+	// zemin: kobalt karolar; derzler çukur, kenarları bombeli
+	const f0 = c => { rr(c, 0, 0, w, h, 18); c.fill(); }; R.paint(f0, COB, 0, .92); R.raise(f0, 10, 10);
+	const m = 104, cols = 5, rows = 7, tw = (w - 2 * m) / cols, th = (h - 2 * m) / rows;
+	// karoların içinde ton üstüne ton bezeme
+	const deco = c => { for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) { const x = m + (q + .5) * tw, y = m + (r + .5) * th; c.lineWidth = 5; star(c, x, y, 62); c.stroke(); for (let k = 0; k < 8; k++) petal(c, x, y, k * Math.PI / 4, 44, 11); for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { star(c, m + (q + i) * tw, m + (r + j) * th, 30); c.stroke(); } } };
+	R.paint(deco, '#164aa8', 0, .92);
+	const tile = (x, y, a, b) => R.raise(c => { rr(c, x + 1.6, y + 1.6, a - 3.2, b - 3.2, 5); c.fill(); }, 8, 13, [x, y, a, b], .8);
+	for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) tile(m + q * tw, m + r * th, tw, th);
+	// bordür: beyaz karolar, sırayla yıldız ve lale
+	const nb = 12, bw = (w - 2 * m) / nb, mb = 16, bh = (h - 2 * m) / mb, cells = []; for (let i = 0; i < nb; i++) { cells.push([m + i * bw, 14, bw, m - 14, i, 0]); cells.push([m + i * bw, h - m, bw, m - 14, i, Math.PI]); } for (let i = 0; i < mb; i++) { cells.push([14, m + i * bh, m - 14, bh, i, -Math.PI / 2]); cells.push([w - m, m + i * bh, m - 14, bh, i, Math.PI / 2]); } for (const [x, y] of [[14, 14], [w - m, 14], [14, h - m], [w - m, h - m]]) cells.push([x, y, m - 14, m - 14, -1, 0]);
+	R.paint(c => { for (const [x, y, a, b] of cells) { rr(c, x, y, a, b, 5); c.fill(); } }, WHITE, 0, .95);
+	const each = (odd, fn) => c => { for (const [x, y, a, b, i, t] of cells) if (i < 0 ? odd === 2 : i % 2 === odd) fn(c, x + a / 2, y + b / 2, t); };
+	const at = (x, y, t, d) => [x + Math.sin(t) * d, y - Math.cos(t) * d];
+	R.paint(each(0, (c, x, y, t) => { tulip(c, ...at(x, y, t, -8), t, 38, 2); }), '#0f7f74', 0, .95); R.paint(each(0, (c, x, y, t) => { tulip(c, ...at(x, y, t, -8), t, 38, 0); }), RED, 0, .95); R.paint(each(0, (c, x, y, t) => { tulip(c, ...at(x, y, t, -8), t, 38, 1); }), WHITE, 0, .95); R.raise(each(0, (c, x, y, t) => { tulip(c, ...at(x, y, t, -8), t, 38, 0); }), 2.4, 3);
+	for (const o of [1, 2]) { R.paint(each(o, (c, x, y) => { star(c, x, y, o === 2 ? 41 : 36); c.fill(); }), '#16429a', 0, .95); R.paint(each(o, (c, x, y) => { star(c, x, y, o === 2 ? 28 : 24); c.fill(); }), WHITE, 0, .95); R.paint(each(o, (c, x, y) => { star(c, x, y, o === 2 ? 22 : 18); c.fill(); }), TUR, 0, .95); R.paint(each(o, (c, x, y) => { c.beginPath(); c.arc(x, y, o === 2 ? 9 : 7, 0, 7); c.fill(); }), RED, 0, .95); }
+	for (const [x, y, a, b] of cells) tile(x, y, a, b);
+	const edge = c => { c.beginPath(); c.roundRect(0, 0, w, h, 18); c.roundRect(13, 13, w - 26, h - 26, 8); c.roundRect(m - 5, m - 5, w - 2 * m + 10, h - 2 * m + 10, 6); c.roundRect(m + 5, m + 5, w - 2 * m - 10, h - 2 * m - 10, 5); c.fill('evenodd'); }; R.raise(edge, 5, 6); R.paint(edge, '#d9a94f', 1, .8);
+
+	const L = 136, IN = w - 272, after = [];
+	const title = c => text(c, 'TÜRK ARENA', w / 2, 230, `700 104px ${FONT}`, { align: 'center', space: 8 }); R.raise(title, 10, 9); R.paint(title, '#f4f0e2', 0, .95, .12);
+	const rule = (y, label) => { const c0 = R.c; c0.font = `700 30px ${FONT}`; c0.letterSpacing = '6px'; const t = c0.measureText(label).width, a = (IN - t) / 2 - 40, o = c => { for (const s of [0, 1]) { c.fillRect(s ? L + IN - a : L, y - 11, a, 3); petal(c, s ? L + IN - a + 22 : L + a - 22, y - 9.5, s ? -Math.PI / 2 : Math.PI / 2, 34, 11); } }; R.raise(o, 3, 2.5); R.paint(o, '#5fd3cf', 0, .9, .1); after.push(c => { c.fillStyle = '#eef7f2'; c.shadowColor = 'rgba(3,10,34,.9)'; c.shadowBlur = 8; text(c, label, L + IN / 2, y, `700 30px ${FONT}`, { align: 'center', space: 6 }); c.shadowBlur = 0; }); };
+	const cards = (y, size, pick, tone) => { const gap = (IN - 5 * size) / 4; HEROES.forEach((n, i) => { const x = L + i * (size + gap), on = i === pick, hh = size + 40, box = [x - 12, y - 12, size + 24, hh + 24], fr = c => { c.beginPath(); c.roundRect(x - 9, y - 9, size + 18, hh + 18, 14); c.roundRect(x, y, size, hh, 7); c.fill('evenodd'); };
+		R.flat(c => { rr(c, x - 10, y - 10, size + 20, hh + 20, 14); c.fill(); }, 18, box); R.raise(c => { rr(c, x - 9, y - 9, size + 18, hh + 18, 14); c.fill(); }, 9, 10, box); R.raise(c => { rr(c, x, y, size, hh, 7); c.fill(); }, -11, 4, box); R.paint(fr, on ? tone : '#dcd8ca', 0, .95, on ? .18 : 0);
+		after.push(c => { c.save(); rr(c, x + 1, y + 1, size - 2, hh - 2, 6); c.clip(); c.filter = on ? 'none' : 'saturate(.55) brightness(.62)'; c.drawImage(faces[i], x - size * .03, y, size * 1.06, size * 1.06); c.filter = 'none'; const g = c.createLinearGradient(0, y + size * .55, 0, y + hh); g.addColorStop(0, 'rgba(6,16,46,0)'); g.addColorStop(.55, 'rgba(6,16,46,.88)'); g.addColorStop(1, 'rgba(6,16,46,.98)'); c.fillStyle = g; c.fillRect(x, y, size, hh); c.restore();
+			let f = 25; c.font = `700 ${f}px ${FONT}`; c.letterSpacing = '0px'; while (c.measureText(n).width > size - 12) c.font = `700 ${--f}px ${FONT}`; c.fillStyle = on ? '#fff' : '#c3cfe4'; text(c, n, x + size / 2, y + hh - 15, c.font, { align: 'center' }); }); }); };
+	/** Sırlı seramik tuş: seçili olan mercan, ötekiler turkuaz. */
+	const key = (x, y, a, b, label, col, size, rad = 18) => { const box = [x - 7, y - 7, a + 14, b + 14], f = c => { rr(c, x, y, a, b, rad); c.fill(); }; R.flat(c => { rr(c, x - 7, y - 7, a + 14, b + 14, rad + 7); c.fill(); }, 16, box); R.paint(c => { rr(c, x - 6, y - 6, a + 12, b + 12, rad + 6); c.fill(); }, '#e6e2d4', 0, .95); R.raise(c => { rr(c, x - 6, y - 6, a + 12, b + 12, rad + 6); c.fill(); }, 6, 6, box); R.paint(f, col, 0, 1, .05); R.raise(f, 24, Math.min(30, b * .42), box, .75); after.push(c => { c.fillStyle = '#fffaf0'; c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 5; c.shadowOffsetY = 2; text(c, label, x + a / 2, y + b / 2 + size * .34, `700 ${size}px ${FONT}`, { align: 'center', space: size > 40 ? 6 : 1 }); c.shadowBlur = c.shadowOffsetY = 0; }); };
+	const row = (y, b, names, pick, size, off = '#118b91') => { const gap = 24, a = (IN - gap * (names.length - 1)) / names.length; names.forEach((n, i) => key(L + i * (a + gap), y, a, b, n, i === pick ? RED : off, size)); };
+	rule(300, 'KAHRAMANIN'); cards(330, 154, 2, '#dd4a2c'); rule(588, 'RAKİBİN'); cards(618, 154, 0, '#1fb5b2'); rule(876, 'RAKİBİN USTALIĞI'); row(902, 66, ['Çırak', 'Kalfa', 'Usta'], 0, 31); rule(1030, 'ARENA'); row(1056, 66, ['Galata Kulesi', 'Kapalıçarşı', 'Travertenler', 'Fatih Köprüsü'], 0, 25);
+	key(L + 4, 1160, IN - 8, 112, 'DÖVÜŞE BAŞLA', RED, 58, 30); row(1304, 62, ['Hareketler', 'Ayarlar', 'Çıkış'], -1, 28, '#1a4aa6');
+	const o = { amb: .30, key: .92, coat: .13 }, lit = R.shade(o), a = ct(lit); after.splice(0).forEach(f => f(a)); place(S, lit, 52, 50, 60, 26, .7);
+
+	// kahraman levhası
+	const pw = 640, ph = 470, P = new Relief(pw, ph); P.wobble = 1.5; const pf = c => { rr(c, 0, 0, pw, ph, 18); c.fill(); }; P.paint(pf, WHITE, 0, .95); P.raise(pf, 13, 13); const pi = c => { rr(c, 26, 26, pw - 52, ph - 52, 10); c.fill(); }; P.raise(pi, -6, 6); P.paint(pi, DEEP, 0, .9);
+	const pe = c => { c.beginPath(); c.roundRect(20, 20, pw - 40, ph - 40, 12); c.roundRect(27, 27, pw - 54, ph - 54, 9); c.fill('evenodd'); }; P.raise(pe, 4, 5); P.paint(pe, '#d9a94f', 1, .8); const cor = c => { for (const [x, y] of [[27, 27], [pw - 27, 27], [27, ph - 27], [pw - 27, ph - 27]]) { star(c, x, y, 24); c.fill(); } }; P.paint(cor, RED, 0, .95); P.raise(cor, 5, 5);
+	const nm = c => text(c, 'Battal Gazi', 56, 100, `700 60px ${FONT}`); P.raise(nm, 5, 5); P.paint(nm, '#f4f0e2', 0, .95, .12);
+	[['Can', .97, '#d8391f'], ['Hız', .79, '#1fb5b2']].forEach(([n, v, col], i) => { const y = 158 + i * 34; P.raise(c => { rr(c, 124, y, 460, 18, 9); c.fill(); }, -5, 5); P.paint(c => { rr(c, 124, y, 460, 18, 9); c.fill(); }, '#040d28', 0, .8); const f = c => { rr(c, 126, y + 2, 456 * v, 14, 7); c.fill(); }; P.raise(f, 7, 7); P.paint(f, col, 0, 1, .22); });
+	SKILLS.forEach(([k], i) => { const y = 238 + i * 66, f = c => { rr(c, 54, y, 54, 54, 14); c.fill(); }; P.raise(f, 15, 16, [50, y - 4, 62, 62], .75); P.paint(f, i === 2 ? RED : '#12989c', 0, 1, .06); });
+	const pl = P.shade(o), b = ct(pl); b.shadowColor = 'rgba(0,0,0,.6)'; b.shadowBlur = 5; b.fillStyle = '#cfe6ee'; text(b, 'Sabırlı kalkan ustası', 57, 137, `italic 400 27px ${FONT}`); text(b, 'Can', 57, 175, `700 25px ${FONT}`); text(b, 'Hız', 57, 209, `700 25px ${FONT}`);
+	SKILLS.forEach(([k, n, d], i) => { const y = 238 + i * 66; b.fillStyle = '#fffaf0'; text(b, k, 81, y + 38, `700 33px ${FONT}`, { align: 'center' }); text(b, n, 128, y + 25, `700 30px ${FONT}`); b.fillStyle = '#a9c4de'; text(b, d, 128, y + 50, `400 22px ${FONT}`); });
+	place(S, pl, 1212, 1080, 44, 20, .7);
+	S.fillStyle = '#ffeed2'; S.shadowColor = 'rgba(0,0,0,.9)'; S.shadowBlur = 8; text(S, 'Fare ya da ok tuşları: seç      Enter: dövüşe başla', W - 48, H - 34, `400 26px ${FONT}`, { align: 'right' });
+});
+</script>

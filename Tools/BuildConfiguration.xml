@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- KUR.bat ilk derleme basarisiz olursa bunu Saved\UnrealBuildTool klasorune koyar: Unreal Build Accelerator'i kapatir. -->
+<Configuration xmlns="https://www.unrealengine.com/BuildConfiguration">
+	<BuildConfiguration>
+		<bAllowUBAExecutor>false</bAllowUBAExecutor>
+		<bAllowUBALocalExecutor>false</bAllowUBALocalExecutor>
+	</BuildConfiguration>
+	<UnrealBuildAccelerator>
+		<AllowDetour>false</AllowDetour>
+	</UnrealBuildAccelerator>
+</Configuration>

@@ -1,0 +1,73 @@
+<!doctype html><meta charset="utf-8"><body><script src="kabart.js"></script><script>
+// Oyunun arayüz atlası: yazılar kelime kelime resimdir, parçalar yanlarında durur. Ölçüler sinema.html ile aynıdır (2560x1600). atlas.ps1 çalıştırır; tabloyu ArenaWords.inl'e yazar.
+const YUZ = Q.get('y') + '/'; need(FILES.map(f => YUZ + 'T_Yuz_' + f + '.png'));
+boot(() => {
+	const BIG = '"Sitka Display","Sitka Text",Constantia', SER = 'Constantia', SMALL = 'Bahnschrift', all = [];
+	const add = (name, w, h, pad, edge, draw) => { const c = cv(w + 2 * pad, h + 2 * pad), g = ct(c); g.translate(pad, pad); draw(g, w, h); all.push({ name, style: 'Sprite', c, left: -pad, up: -pad, wide: w, edge }); };
+	const words = (style, font, size, o, list) => list.forEach(one => {
+		const [key, shown] = Array.isArray(one) ? one : [one, one], space = o.space || 0, pad = 52, f = font.replace('#', size + 'px'), wide = text(ct(cv(8, 8)), shown, 0, 0, f, { space }) - space;
+		const c = cv(Math.ceil(wide + 2 * pad + size * .3), Math.ceil(size * 1.8 + 2 * pad)), g = ct(c), x = Math.round(pad + size * .1), y = Math.round(pad + size * 1.25);
+		g.shadowColor = `rgba(0,0,0,${o.dark ?? .65})`; g.shadowBlur = o.blur ?? 12; g.shadowOffsetY = o.drop ?? 2; g.fillStyle = o.color || '#fff';
+		if (o.shine) { const s = g.createLinearGradient(0, y - size * .8, 0, y + size * .1); s.addColorStop(0, '#fffaf0'); s.addColorStop(1, '#f1d09a'); g.fillStyle = s; }
+		text(g, shown, x, y, f, { space });
+		const D = g.getImageData(0, 0, c.width, c.height).data; let a = c.width, b = c.height, p = 0, q = 0; for (let j = 0; j < c.height; j++) for (let i = 0; i < c.width; i++) if (D[(j * c.width + i) * 4 + 3] > 2) { if (i < a) a = i; if (i > p) p = i; if (j < b) b = j; if (j > q) q = j; }
+		const t = cv(p - a + 1, q - b + 1); ct(t).drawImage(c, -a, -b); all.push({ name: key, style, c: t, left: a - x, up: b - y, wide: Math.round(wide), edge: 0 });
+	});
+
+	// ---- yazılar
+	const NAMES = HEROES, SKILLS_ALL = ['Sapan taşı', 'Fırıldak', 'Al, aynısından!', 'Kazan doğurdu', 'Parayı veren düdüğü çalar', 'Göle maya', 'Kalkan duvarı', 'Kale yaran', 'Aşkar hücumu', 'Kırbaç', 'Bozkır fırtınası', "Tanrı'nın gazabı", 'Tüfek ateşi', 'Yatağan biçişi', 'Osmanlı tokadı'];
+	words('Logo', `400 # ${SER}`, 46, { space: 14 }, ['TÜRK ARENA']);
+	words('Link', `400 # ${SER}`, 34, { space: 1 }, ['Hareketler', 'Ayarlar', 'Çıkış', 'Geç']);
+	words('Hero', `400 # ${BIG}`, 212, { space: -4, shine: 1, dark: .55, blur: 40, drop: 8 }, NAMES);
+	words('Title', `400 # ${BIG}`, 150, { space: -2, shine: 1, dark: .55, blur: 32, drop: 6 }, ['Ayarlar', 'Hareketler', 'Çay molası']);
+	words('Banner', `400 # ${BIG}`, 138, { space: 12, shine: 1, dark: .7, blur: 36, drop: 6 }, ['ER MEYDANINA!', 'İKİNCİ GÜREŞ', 'SON GÜREŞ', 'YENİŞEMEDİLER', 'VAKİT DOLDU', 'SIRTI YERE GELDİ', 'ER MEYDANI SENİN', 'KISMET BAŞKA SEFERE']);
+	words('Role', `italic 400 # ${SER}`, 42, {}, ['Kurnaz masal kahramanı', 'Hazırcevap bilge', 'Sabırlı kalkan ustası', "Tanrı'nın Kırbacı", 'Ocağın tokatçısı']);
+	words('Skill', `400 # ${SER}`, 37, {}, [...SKILLS_ALL, 'Yürü', 'Hafif vuruş', 'Ağır vuruş', 'Blok', 'Kaçın', '1. beceri', '2. beceri', 'Özel hareket', 'Duraklat', 'Görüntü', 'Ekran', 'Ses', 'Kare sayacı', 'Etrafa bak', 'Fare hızı', 'Müzik', 'Kan', 'Kamera']);
+	words('Value', `400 # ${SER}`, 40, {}, [...NAMES, 'Çırak', 'Kalfa', 'Usta', 'Galata Kulesi', 'Kapalıçarşı', 'Travertenler', 'Fatih Köprüsü', 'Hızlı', 'Dengeli', 'Ultra', 'Tam ekran', 'Pencere', 'Kapalı', 'Açık', 'Az', 'Gerçekçi', 'Bol', 'Arkadan', 'Yandan', 'Arkadaşın']);
+	const PILLS = ['Devam et', 'Hareketler', 'Ayarlar', 'Maça baştan başla', 'Ana menü', 'Tekrar dövüş', 'Geri']; words('Pill', `400 # ${SER}`, 40, {}, PILLS); words('PillInk', `700 # ${SER}`, 40, { dark: 0, color: '#331503' }, PILLS);
+	words('Card', `400 # ${SER}`, 25, {}, NAMES.map(n => n === 'Nasreddin Hoca' ? [n, 'Hoca'] : n));
+	words('Callout', `italic 400 # ${SER}`, 74, { dark: .8, blur: 22, drop: 3 }, [...SKILLS_ALL, 'Siperi dağıldı!', 'Maşallah!', 'Karşılık!', 'Hoop!', 'Vay anam vay!', 'Takat yetmiyor', 'BİSMİŞAH!', 'ALLAH! ALLAH!', 'GÖKTEN ÜÇ ELMA', 'YA TUTARSA', 'SURLARIN SONU', 'KIYAMET SÜVARİLERİ', 'OSMANLI TOKADI']);
+	words('Stat', `400 # ${SMALL}`, 29, { space: 2 }, ['Can', 'Hız', 'yürü', 'hafif', 'ağır', 'blok', 'kaçın']);
+	words('Head', `400 # ${SMALL}`, 25, { space: 8 }, ['KAHRAMANINI SEÇ', 'RAKİBİNİ SEÇ', 'USTALIK', 'ARENA', 'KLAVYE', 'GAMEPAD', 'FARE İLE']);
+	words('Key', `600 # ${SMALL}`, 36, {}, ['U', 'O', 'I', 'J', 'K', 'L', 'LB', 'RB', 'RT', 'A', 'B', 'X', 'Y', 'WASD', 'Boşluk', 'Esc', 'Enter', 'Start', 'Sol çubuk', 'Q', 'E', 'R', 'F', 'G', 'M', 'Ok tuşları', 'Ctrl', 'Fare', 'Sol tık', 'Sağ tık', 'Sağ çubuk']);
+	words('Note', `400 # ${SMALL}`, 26, {}, ['Uzaktan taş atar', 'Dönerek üç kez vurur', 'Rakibin özel hareketini taklit eder', 'Vuruşu karşılar, yavru kazan fırlatır', 'Ses halkası yakındakini sersemletir', 'Üç dalga yayar, rakibi yavaşlatır', 'Vuruşu karşılar, sersemletir', 'Atılıp kalkanla çarpar', 'Atı rakibi önüne katar', 'Uzaktaki rakibi kendine çeker', 'Rakibin üstüne ok yağdırır', 'Uzaktan hızlı kurşun', 'İleri atılıp iki kez biçer', 'Çok güçlü tek tokat',
+		'25 takat', '30 takat', '35 takat', '100 takat', 'Takat vurdukça dolar, becerilere harcanır', 'Vuruş gelirken tam o anda blok yaparsan savuşturursun', 'Maçı kazandıran vuruşta bitirici kendiliğinden oynar', 'Fareyle istediğin yöne dön, vurunca yine rakibine bakarsın', 'En solda fareyle bakış kapanır', 'Dengeli, 60 kare ve üstü için önerilen ayardır', 'Ses kayıtları: LiamG_SFX, theuncertainman, JPolito, Slave2theLight. freesound.org, CC BY 3.0, değiştirilerek kullanıldı']);
+
+	// ---- cam tuşlar
+	const glass = (S, x, y, w, h, r, on = 0) => {
+		S.save(); S.shadowColor = 'rgba(0,0,0,.55)'; S.shadowBlur = 34; S.shadowOffsetY = 14; S.fillStyle = on ? '#c98a3e' : 'rgba(26,14,8,.62)'; rr(S, x, y, w, h, r); S.fill(); S.restore();
+		S.save(); rr(S, x, y, w, h, r); S.clip(); const g = S.createLinearGradient(0, y, 0, y + h); (on ? [[0, 'rgba(255,214,138,.95)'], [.5, 'rgba(232,170,80,.90)'], [1, 'rgba(196,124,44,.94)']] : [[0, 'rgba(255,240,216,.26)'], [.48, 'rgba(255,236,206,.10)'], [.52, 'rgba(255,236,206,.06)'], [1, 'rgba(255,226,186,.15)']]).forEach(([p, c]) => g.addColorStop(p, c)); S.fillStyle = g; S.fillRect(x, y, w, h);
+		const s = S.createRadialGradient(x + w * .3, y - h * .2, 0, x + w * .3, y - h * .2, w * .7); s.addColorStop(0, `rgba(255,255,255,${on ? .42 : .24})`); s.addColorStop(1, 'rgba(255,255,255,0)'); S.fillStyle = s; S.fillRect(x, y, w, h); S.restore();
+		const e = S.createLinearGradient(0, y, 0, y + h); e.addColorStop(0, 'rgba(255,248,232,.92)'); e.addColorStop(.35, 'rgba(255,226,176,.38)'); e.addColorStop(1, 'rgba(255,226,176,.52)'); S.strokeStyle = e; S.lineWidth = 2; rr(S, x + 1, y + 1, w - 2, h - 2, r - 1); S.stroke(); };
+	const halo = (g, w, h, r) => { g.save(); g.shadowColor = 'rgba(255,186,88,.75)'; g.shadowBlur = 60; g.fillStyle = 'rgba(232,170,80,.9)'; rr(g, 0, 0, w, h, r); g.fill(); g.restore(); };
+	add('Tus', 68, 68, 54, 32, (g, w, h) => glass(g, 0, 0, w, h, 16)); add('TusAltin', 68, 68, 54, 32, (g, w, h) => { g.save(); g.shadowColor = 'rgba(255,186,88,.7)'; g.shadowBlur = 36; g.fillStyle = '#c98a3e'; rr(g, 0, 0, w, h, 16); g.fill(); g.restore(); glass(g, 0, 0, w, h, 16, 1); });
+	add('Cam', 300, 84, 54, 90, (g, w, h) => glass(g, 0, 0, w, h, 42)); add('CamAltin', 300, 84, 80, 90, (g, w, h) => { halo(g, w, h, 42); glass(g, 0, 0, w, h, 42, 1); });
+	add('Baslat', 528, 118, 80, 0, (S, RW, h) => { halo(S, RW, h, 59); glass(S, 0, 0, RW, h, 59, 1); S.fillStyle = '#331503'; text(S, 'Dövüşe başla', RW / 2 - 34, 75, `700 48px ${SER}`, { align: 'center' }); S.strokeStyle = '#331503'; S.lineWidth = 4; S.lineCap = S.lineJoin = 'round'; S.beginPath(); S.moveTo(RW - 108, 59); S.lineTo(RW - 62, 59); S.moveTo(RW - 80, 41); S.lineTo(RW - 62, 59); S.lineTo(RW - 80, 77); S.stroke(); });
+
+	// ---- kartlar ve çerçeveler; çerçeveler beyazdır, rengini oyun verir
+	const face = (name, w, h, r, filter, shade) => FILES.forEach(f => add(name + '_' + f, w, h, 2, 0, S => { const i = load(YUZ + 'T_Yuz_' + f + '.png'), z = h * 1.06; rr(S, 0, 0, w, h, r); S.clip(); S.fillStyle = '#120804'; S.fillRect(0, 0, w, h); S.filter = filter; S.drawImage(i, w / 2 - z / 2, 0, z, z); S.filter = 'none'; const g = S.createLinearGradient(0, h * .5, 0, h); g.addColorStop(0, 'rgba(14,6,3,0)'); g.addColorStop(1, `rgba(14,6,3,${shade})`); S.fillStyle = g; S.fillRect(0, 0, w, h); }));
+	face('Yuz', 146, 236, 10, 'contrast(1.05)', .9); face('Sonuk', 146, 206, 10, 'saturate(.35) brightness(.62)', .9); face('Portre', 136, 136, 10, 'contrast(1.05)', .25);
+	add('Cerceve', 146, 236, 56, 56, (S, w, h) => { S.save(); S.shadowColor = '#fff'; S.shadowBlur = 40; S.fillStyle = '#fff'; rr(S, 0, 0, w, h, 10); S.fill(); S.restore(); S.globalCompositeOperation = 'destination-out'; rr(S, 0, 0, w, h, 10); S.fill(); S.globalCompositeOperation = 'source-over'; S.strokeStyle = '#fff'; S.lineWidth = 3; rr(S, 1, 1, w - 2, h - 2, 9); S.stroke(); });
+	add('InceCerceve', 80, 80, 4, 16, (S, w, h) => { S.strokeStyle = '#fff'; S.lineWidth = 1.5; rr(S, 1, 1, w - 2, h - 2, 9); S.stroke(); });
+
+	// ---- ışıklı çubuklar, çizgiler, işaretler
+	for (const [n, a, b, glow] of [['Kirmizi', '#a8291f', '#ff7a5c', '#ff5a3c'], ['Turkuaz', '#2aa79c', '#7ff0e2', '#4fe0d0'], ['Altin', '#c98a2c', '#ffe0a0', '#ffb84a'], ['Krem', '#cbb78f', '#fff3dc', 'rgba(255,238,210,.4)']]) for (const [t, h] of [['Ince', 6], ['Kalin', 18]])
+		add(t + n, 400, h, 26, 20, (S, w) => { const g = S.createLinearGradient(0, 0, w, 0); g.addColorStop(0, a); g.addColorStop(1, b); S.shadowColor = glow; S.shadowBlur = h > 6 ? 22 : 16; S.fillStyle = g; rr(S, 0, 0, w, h, h > 6 ? 9 : 1); S.fill(); if (h > 6) { S.shadowBlur = 0; const k = S.createLinearGradient(0, 0, 0, h); k.addColorStop(0, 'rgba(255,255,255,.34)'); k.addColorStop(.5, 'rgba(255,255,255,0)'); k.addColorStop(1, 'rgba(0,0,0,.22)'); S.fillStyle = k; rr(S, 0, 0, w, h, 9); S.fill(); } });
+	add('Kanal', 80, 18, 3, 12, (S, w, h) => { S.fillStyle = '#fff'; rr(S, 0, 0, w, h, 9); S.fill(); });
+	add('Cizgi', 1006, 2, 2, 0, (S, w, h) => { const g = S.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)'); S.fillStyle = g; S.fillRect(0, 0, w, h); });
+	add('CizgiOrta', 1006, 2, 2, 0, (S, w, h) => { const g = S.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)'); S.fillStyle = g; S.fillRect(0, 0, w, h); });
+	add('Nokta', 12, 12, 2, 0, S => { S.fillStyle = '#fff'; S.beginPath(); S.arc(6, 6, 6, 0, 7); S.fill(); });
+	add('Amblem', 48, 48, 4, 0, S => { S.strokeStyle = S.fillStyle = '#fff'; S.lineWidth = 3; star(S, 24, 24, 24); S.stroke(); star(S, 24, 24, 9); S.fill(); });
+	add('Yildiz', 32, 32, 2, 0, S => { S.fillStyle = '#fff'; star(S, 16, 16, 16); S.fill(); }); add('YildizBos', 32, 32, 2, 0, S => { S.strokeStyle = '#fff'; S.lineWidth = 2.4; star(S, 16, 16, 15); S.stroke(); });
+	for (const [n, d] of [['OkSol', 1], ['OkSag', -1]]) add(n, 12, 28, 4, 0, S => { S.strokeStyle = '#fff'; S.lineWidth = 3.4; S.lineCap = 'round'; const x = d > 0 ? 1 : 11; S.beginPath(); S.moveTo(x + 11 * d, 1); S.lineTo(x, 14); S.lineTo(x + 11 * d, 27); S.stroke(); });
+
+	// ---- karartmalar (kenar -1: kenar payı çizilmez, yalnız sızmayı önler)
+	const wash = (name, w, h, stops, down) => add(name, w, h, 3, -1, S => { const g = down ? S.createLinearGradient(0, 0, 0, h) : S.createLinearGradient(0, 0, w, 0); stops.forEach(([p, a]) => g.addColorStop(p, `rgba(16,7,4,${a})`)); S.fillStyle = g; S.fillRect(-3, -3, w + 6, h + 6); });
+	wash('GolgeYan', 512, 16, [[0, .86], [.45, .62], [1, 0]]); wash('GolgeAlt', 16, 512, [[0, 0], [.48, .80], [1, .94]], 1); wash('GolgeUst', 16, 256, [[0, .55], [1, 0]], 1); wash('GolgeBant', 512, 16, [[0, 0], [.28, .62], [.72, .62], [1, 0]]);
+
+	// ---- yerleştirme
+	const WIDE = 2048; let x = 0, y = 0, high = 0; [...all].sort((a, b) => b.c.height - a.c.height || b.c.width - a.c.width).forEach(o => { if (x + o.c.width > WIDE) { x = 0; y += high + 4; high = 0; } o.x = x; o.y = y; x += o.c.width + 4; high = Math.max(high, o.c.height); });
+	const sheet = cv(WIDE, Math.ceil((y + high) / 64) * 64), g = ct(sheet); all.forEach(o => g.drawImage(o.c, o.x, o.y));
+	const pre = document.createElement('pre'); pre.textContent = JSON.stringify({ png: sheet.toDataURL('image/png'), rows: all.map(o => [o.name, o.style, o.x, o.y, o.c.width, o.c.height, o.left, o.up, o.wide, o.edge]) }); document.body.append(pre);
+});
+</script>

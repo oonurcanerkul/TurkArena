@@ -1,0 +1,12 @@
+{
+  "keloglan_1": {"soz": "Ölme... Aykızım.", "hiz": "-32%", "perde": "+6%"},
+  "keloglan_2": {"soz": "Ölme...", "hiz": "-45%", "perde": "+2%"},
+  "hoca_1": {"soz": "Bu sefer...", "hiz": "-38%", "perde": "-8%"},
+  "hoca_2": {"soz": "Tutmadı.", "hiz": "-42%", "perde": "-14%"},
+  "battal_1": {"soz": "Kalkanım, herkese yetti.", "hiz": "-28%", "perde": "-14%"},
+  "battal_2": {"soz": "Bir sana yetmedi...", "hiz": "-36%", "perde": "-16%"},
+  "battal_3": {"soz": "Aşkarım.", "hiz": "-42%", "perde": "-18%"},
+  "anlatan_1": {"soz": "Üç evren düştü.", "hiz": "-24%", "perde": "-22%"},
+  "anlatan_2": {"soz": "Geriye tek meydan kaldı.", "hiz": "-24%", "perde": "-22%"},
+  "hoca_3": {"soz": "Kazanan, kazanı alır.", "hiz": "-12%", "perde": "-6%"}
+}

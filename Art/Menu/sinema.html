@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000;overflow:hidden"><canvas id="e" width="2560" height="1600" style="display:block"></canvas>
+<script src="kabart.js"></script><script>
+// 2. örnek: sade sinema. Levha yok; kahraman bütün ekranda, ince çizgiler, buzlu cam tuşlar
+need([DIR + 'battal_menu.png', ...FILES.map(f => DIR + 'T_Yuz_' + f + '.png')]);
+boot(() => {
+	const S = ct(document.getElementById('e')), bg = load(DIR + 'battal_menu.png'), faces = FILES.map(f => load(DIR + 'T_Yuz_' + f + '.png'));
+	const BIG = '"Sitka Display","Sitka Text",Constantia', SER = 'Constantia', SMALL = 'Bahnschrift', GOLD = '#e9c27a', CREAM = '#fff3dc', DIM = 'rgba(255,238,210,.66)';
+	const back = cv(W, H), B = ct(back); B.drawImage(bg, 0, 0, W, H);
+	const wash = (x0, y0, x1, y1, stops) => { const g = B.createLinearGradient(x0, y0, x1, y1); stops.forEach(([p, a]) => g.addColorStop(p, `rgba(16,7,4,${a})`)); B.fillStyle = g; B.fillRect(0, 0, W, H); };
+	wash(0, 0, 1500, 0, [[0, .86], [.45, .62], [1, 0]]); wash(0, H, 0, 860, [[0, .94], [.52, .80], [1, 0]]); wash(0, 0, 0, 260, [[0, .55], [1, 0]]);
+	S.drawImage(back, 0, 0); const soft = cv(W, H), F = ct(soft); F.filter = 'blur(26px) saturate(1.35) brightness(1.12)'; F.drawImage(back, -40, -40, W + 80, H + 80); F.filter = 'none';
+	/** Buzlu cam: arkasını bulanık gösterir, üst kenarı ışık tutar. */
+	const glass = (x, y, w, h, r, on = 0) => { S.save(); S.shadowColor = 'rgba(0,0,0,.55)'; S.shadowBlur = 34; S.shadowOffsetY = 14; S.fillStyle = 'rgba(20,10,6,.5)'; rr(S, x, y, w, h, r); S.fill(); S.restore();
+		S.save(); rr(S, x, y, w, h, r); S.clip(); S.drawImage(soft, 0, 0); const g = S.createLinearGradient(0, y, 0, y + h); if (on) { g.addColorStop(0, 'rgba(255,214,138,.95)'); g.addColorStop(.5, 'rgba(232,170,80,.90)'); g.addColorStop(1, 'rgba(196,124,44,.94)'); } else { g.addColorStop(0, 'rgba(255,240,216,.26)'); g.addColorStop(.48, 'rgba(255,236,206,.10)'); g.addColorStop(.52, 'rgba(255,236,206,.06)'); g.addColorStop(1, 'rgba(255,226,186,.15)'); } S.fillStyle = g; S.fillRect(x, y, w, h);
+		const s = S.createRadialGradient(x + w * .3, y - h * .2, 0, x + w * .3, y - h * .2, w * .7); s.addColorStop(0, `rgba(255,255,255,${on ? .42 : .24})`); s.addColorStop(1, 'rgba(255,255,255,0)'); S.fillStyle = s; S.fillRect(x, y, w, h); S.restore();
+		const e = S.createLinearGradient(0, y, 0, y + h); e.addColorStop(0, 'rgba(255,248,232,.92)'); e.addColorStop(.35, 'rgba(255,226,176,.38)'); e.addColorStop(1, 'rgba(255,226,176,.52)'); S.strokeStyle = e; S.lineWidth = 2; rr(S, x + 1, y + 1, w - 2, h - 2, r - 1); S.stroke(); };
+	const line = (x0, x1, y, col = GOLD, a = .8, t = 2) => { const g = S.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, col); g.addColorStop(1, 'rgba(233,194,122,0)'); S.globalAlpha = a; S.fillStyle = g; S.fillRect(x0, y, x1 - x0, t); S.globalAlpha = 1; };
+	const say = (s, x, y, font, col, o = {}) => { S.save(); S.shadowColor = 'rgba(0,0,0,.65)'; S.shadowBlur = o.blur ?? 12; S.shadowOffsetY = 2; S.fillStyle = col; const w = text(S, s, x, y, font, o); S.restore(); return w; };
+
+	// üst çubuk
+	const X = 132; S.strokeStyle = GOLD; S.lineWidth = 3; star(S, X + 22, 118, 24); S.stroke(); S.fillStyle = GOLD; star(S, X + 22, 118, 9); S.fill(); say('TÜRK ARENA', X + 68, 135, `400 46px ${SER}`, CREAM, { space: 14 });
+	let rx = W - 132; ['Çıkış', 'Ayarlar', 'Hareketler'].forEach(n => { S.font = `400 34px ${SER}`; S.letterSpacing = '1px'; const w = S.measureText(n).width; say(n, rx - w, 133, `400 34px ${SER}`, DIM, { space: 1 }); rx -= w + 74; });
+
+	// kahraman adı
+
+	S.save(); S.shadowColor = 'rgba(0,0,0,.55)'; S.shadowBlur = 40; S.shadowOffsetY = 8; const tg = S.createLinearGradient(0, 400, 0, 590); tg.addColorStop(0, '#fffaf0'); tg.addColorStop(1, '#f1d09a'); S.fillStyle = tg; const nw = text(S, 'Battal Gazi', X - 6, 570, `400 212px ${BIG}`, { space: -4 }); S.restore();
+	line(X + 4, X + 1010, 634); S.fillStyle = GOLD; star(S, X + 4, 635, 11); S.fill(); say('Sabırlı kalkan ustası', X + 4, 702, `italic 400 42px ${SER}`, CREAM);
+	[['Can', .97], ['Hız', .79]].forEach(([n, v], i) => { const y = 768 + i * 48; say(n, X + 4, y + 9, `400 29px ${SMALL}`, DIM, { space: 2 }); S.fillStyle = 'rgba(255,238,210,.22)'; S.fillRect(X + 90, y - 2, 560, 4); const g = S.createLinearGradient(X + 90, 0, X + 90 + 560 * v, 0); g.addColorStop(0, i ? '#2aa79c' : '#a8291f'); g.addColorStop(1, i ? '#7ff0e2' : '#ff7a5c'); S.save(); S.shadowColor = i ? '#4fe0d0' : '#ff5a3c'; S.shadowBlur = 16; S.fillStyle = g; S.fillRect(X + 90, y - 3, 560 * v, 6); S.fillStyle = '#fff'; S.beginPath(); S.arc(X + 90 + 560 * v, y, 6, 0, 7); S.fill(); S.restore(); });
+	SKILLS.forEach(([k, n, d], i) => { const y = 872 + i * 92; glass(X + 2, y, 68, 68, 16); say(k, X + 36, y + 47, `600 36px ${SMALL}`, CREAM, { align: 'center' }); say(n, X + 98, y + 30, `400 37px ${SER}`, CREAM); say(d, X + 98, y + 64, `400 26px ${SMALL}`, DIM); });
+
+	// alt şerit: kahramanlar ve rakipler
+	const thumbs = (x0, label, pick, col) => { say(label, x0 + 2, 1206, `400 25px ${SMALL}`, col, { space: 8 }); HEROES.forEach((n, i) => { const on = i === pick, w = 146, h = on ? 236 : 206, x = x0 + i * 160, y = 1470 - h; S.save(); if (on) { S.shadowColor = col; S.shadowBlur = 40; } S.fillStyle = '#120804'; rr(S, x, y, w, h, 10); S.fill(); S.restore(); S.save(); rr(S, x, y, w, h, 10); S.clip(); S.filter = on ? 'contrast(1.05)' : 'saturate(.35) brightness(.62)'; const z = h * 1.06; S.drawImage(faces[i], x + w / 2 - z / 2, y, z, z); S.filter = 'none'; const g = S.createLinearGradient(0, y + h * .5, 0, y + h); g.addColorStop(0, 'rgba(14,6,3,0)'); g.addColorStop(1, 'rgba(14,6,3,.9)'); S.fillStyle = g; S.fillRect(x, y, w, h); S.restore();
+			S.strokeStyle = on ? col : 'rgba(255,238,210,.26)'; S.lineWidth = on ? 3 : 1.5; rr(S, x + 1, y + 1, w - 2, h - 2, 9); S.stroke(); let f = 25; const [a, b] = n.split(' '); S.font = `400 ${f}px ${SER}`; say(n === 'Nasreddin Hoca' ? 'Hoca' : a + (b ? ' ' + b : ''), x + w / 2, 1454, `400 ${f}px ${SER}`, on ? CREAM : DIM, { align: 'center' }); if (on) { S.fillStyle = col; S.fillRect(x + 28, 1486, w - 56, 4); } }); };
+	thumbs(X, 'KAHRAMANINI SEÇ', 2, GOLD); thumbs(X + 880, 'RAKİBİNİ SEÇ', 0, '#6fe0d2'); S.fillStyle = 'rgba(255,238,210,.25)'; S.fillRect(X + 824, 1262, 2, 206);
+
+	// sağ alt: oklu seçimler ve başlat
+	const RX = 1900, RW = 528; [['USTALIK', 'Çırak', 0, 3], ['ARENA', 'Galata Kulesi', 0, 4]].forEach(([l, v, at, all], i) => { const y = 1206 + i * 104; say(l, RX, y, `400 25px ${SMALL}`, GOLD, { space: 8 }); say(v, RX + RW / 2 + 60, y + 6, `400 40px ${SER}`, CREAM, { align: 'center' }); S.strokeStyle = GOLD; S.lineWidth = 3.4; S.lineCap = 'round'; for (const [x, d] of [[RX + 176, 1], [RX + RW - 12, -1]]) { S.beginPath(); S.moveTo(x + 11 * d, y - 20); S.lineTo(x, y - 7); S.lineTo(x + 11 * d, y + 6); S.stroke(); } for (let k = 0; k < all; k++) { S.fillStyle = k === at ? GOLD : 'rgba(255,238,210,.3)'; S.beginPath(); S.arc(RX + RW / 2 + 60 + (k - (all - 1) / 2) * 24, y + 34, k === at ? 5 : 4, 0, 7); S.fill(); } });
+	S.save(); S.shadowColor = 'rgba(255,186,88,.75)'; S.shadowBlur = 60; S.fillStyle = 'rgba(232,170,80,.9)'; rr(S, RX, 1372, RW, 118, 59); S.fill(); S.restore(); glass(RX, 1372, RW, 118, 59, 1); S.fillStyle = '#331503'; text(S, 'Dövüşe başla', RX + RW / 2 - 34, 1447, `700 48px ${SER}`, { align: 'center' }); S.strokeStyle = '#331503'; S.lineWidth = 4; S.lineCap = S.lineJoin = 'round'; S.beginPath(); S.moveTo(RX + RW - 108, 1431); S.lineTo(RX + RW - 62, 1431); S.moveTo(RX + RW - 80, 1413); S.lineTo(RX + RW - 62, 1431); S.lineTo(RX + RW - 80, 1449); S.stroke();
+});
+</script>

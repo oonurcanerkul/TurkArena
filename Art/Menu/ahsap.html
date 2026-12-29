@@ -1,0 +1,72 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000;overflow:hidden"><canvas id="e" width="2560" height="1600" style="display:block"></canvas>
+<script src="kabart.js"></script><script>
+// 1. örnek: oyma ceviz ve altın
+need([DIR + 'battal_menu.png', WOOD, ...FILES.map(f => DIR + 'T_Yuz_' + f + '.png')]);
+boot(() => {
+	const S = ct(document.getElementById('e')), bg = load(DIR + 'battal_menu.png'), oak = load(WOOD), faces = FILES.map(f => load(DIR + 'T_Yuz_' + f + '.png'));
+	S.drawImage(bg, 0, 0, W, H); const g0 = S.createLinearGradient(900, 0, 1500, 0); g0.addColorStop(0, 'rgba(20,8,3,.55)'); g0.addColorStop(1, 'rgba(20,8,3,0)'); S.fillStyle = g0; S.fillRect(0, 0, W, H);
+	const GOLD = '#dba24a', DEEP = '#b87c30', FONT = '"Palatino Linotype"', TXT = '#f3dfb8';
+
+	// --- ana levha
+	const w = 1130, h = 1500, R = new Relief(w, h); R.grain = 2.2;
+	R.c.save(); rr(R.c, 0, 0, w, h, 26); R.c.clip(); fillTexture(R.c, oak, w, h, '#7a5236', .62, .24, true); R.c.restore();
+	R.raise(c => { rr(c, 0, 0, w, h, 26); c.fill(); }, 16, 16);
+	const band = (c, a, b) => { c.beginPath(); c.roundRect(a, a, w - 2 * a, h - 2 * a, 18); c.roundRect(b, b, w - 2 * b, h - 2 * b, 12); c.fill('evenodd'); };
+	const goldBand = (a, b, up) => { R.raise(c => band(c, a, b), up, (b - a) * .9); R.paint(c => band(c, a, b), GOLD, 1, .75); };
+	R.raise(c => band(c, 26, 92), -7, 5); goldBand(17, 26, 6); goldBand(92, 99, 5);
+	// çerçevede oyma yıldız geçmesi: zemin koyu, şeritler yükselir
+	const mid = 59, nx = 17, ny = 23, knots = []; for (let i = 0; i < nx; i++) for (const y of [mid, h - mid]) knots.push([mid + i * (w - 2 * mid) / (nx - 1), y, 1, 0, (w - 2 * mid) / (nx - 1), i < nx - 1]); for (let i = 0; i < ny; i++) for (const x of [mid, w - mid]) knots.push([x, mid + i * (h - 2 * mid) / (ny - 1), 0, 1, (h - 2 * mid) / (ny - 1), i < ny - 1]);
+	const strip = (c, line) => { c.lineWidth = line; c.lineJoin = c.lineCap = 'round'; for (const [x, y, ux, uy, p, more] of knots) { star(c, x, y, 21); c.stroke(); star(c, x, y, 8.5); c.fill(); if (!more) continue; const a = 19, b = p - 19, k = 9; c.beginPath(); for (const s of [-1, 1]) { c.moveTo(x + ux * a - uy * k * s, y + uy * a + ux * k * s); c.lineTo(x + ux * b + uy * k * s, y + uy * b - ux * k * s); } c.stroke(); const mx = x + ux * p / 2, my = y + uy * p / 2; for (const s of [-1, 1]) { c.beginPath(); c.arc(mx - uy * 22 * s, my + ux * 22 * s, 3.6, 0, 7); c.fill(); } } };	R.c.save(); R.c.fillStyle = 'rgba(14,6,2,.52)'; band(R.c, 26, 92); R.c.restore(); R.raise(c => strip(c, 6), 6.5, 4.5); R.paint(c => strip(c, 4.4), '#c98f3e', 1, .55);
+	// iç alan: hafif çukur, koyu cilalı
+	R.raise(c => { rr(c, 99, 99, w - 198, h - 198, 8); c.fill(); }, -6, 9); R.c.fillStyle = 'rgba(16,7,3,.34)'; rr(R.c, 99, 99, w - 198, h - 198, 8); R.c.fill();
+
+	const L = 132, IN = w - 264;
+	// başlık: altın kabartma
+	const title = c => { text(c, 'TÜRK ARENA', w / 2, 232, `700 106px ${FONT}`, { align: 'center', space: 6 }); }; R.raise(title, 11, 9); R.paint(title, '#e8b458', 1, .85);
+	const rule = (y, label) => { // başlık şeridi: yazı, iki yanda ince altın çizgi ve yıldız
+		const c0 = R.c; c0.font = `700 30px ${FONT}`; c0.letterSpacing = '6px'; const tw = c0.measureText(label).width, a = (IN - tw) / 2 - 34;
+		const line = c => { for (const s of [0, 1]) { const x = s ? L + IN - a : L; c.fillRect(x, y - 11, a, 2.6); star(c, s ? x + 2 : x + a - 2, y - 10, 9); c.fill(); } }; R.raise(line, 3, 2.5); R.paint(line, GOLD, 1, .7);
+		const t = c => text(c, label, L + IN / 2, y, `700 30px ${FONT}`, { align: 'center', space: 6 }); R.raise(t, 1.6, 2); R.paint(t, '#eec67c', .45, .5);
+	};
+	const after = [];                                            // ışıklı yüzeyin üstüne gelen resim ve yazılar
+	const cards = (y, size, pick, tone) => { const gap = (IN - 5 * size) / 4; HEROES.forEach((n, i) => {
+		const x = L + i * (size + gap), on = i === pick, H2 = size + 40, box = [x - 12, y - 12, size + 24, H2 + 24];
+		R.raise(c => { rr(c, x - 9, y - 9, size + 18, H2 + 18, 12); c.fill(); }, 8, 7, box); R.raise(c => { rr(c, x, y, size, H2, 6); c.fill(); }, -9, 4, box);
+		const fr = c => { c.beginPath(); c.roundRect(x - 9, y - 9, size + 18, H2 + 18, 12); c.roundRect(x, y, size, H2, 6); c.fill('evenodd'); };
+		R.paint(fr, on ? tone[0] : '#6e4322', on ? 1 : 0, on ? .85 : .55, on ? .10 : 0);
+		after.push(c => { c.save(); rr(c, x + 1, y + 1, size - 2, H2 - 2, 6); c.clip(); if (!on) c.filter = 'saturate(.7) brightness(.70)'; c.drawImage(faces[i], x - size * .03, y, size * 1.06, size * 1.06); c.filter = 'none';
+			const g = c.createLinearGradient(0, y + size * .55, 0, y + H2); g.addColorStop(0, 'rgba(18,8,3,0)'); g.addColorStop(.55, 'rgba(18,8,3,.86)'); g.addColorStop(1, 'rgba(18,8,3,.97)'); c.fillStyle = g; c.fillRect(x, y, size, H2);
+			const v = c.createLinearGradient(0, y, 0, y + 26); v.addColorStop(0, 'rgba(0,0,0,.55)'); v.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = v; c.fillRect(x, y, size, 26); c.restore();
+			c.fillStyle = on ? tone[1] : '#cdb58c'; c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 6; let f = 25; c.font = `700 ${f}px ${FONT}`; c.letterSpacing = '0px'; while (c.measureText(n).width > size - 12) c.font = `700 ${--f}px ${FONT}`; text(c, n, x + size / 2, y + H2 - 15, c.font, { align: 'center' }); c.shadowBlur = 0; });
+	}); };
+	/** Kabartma tuş: seçili olan altın, ötekiler ceviz. */
+	const key = (x, y, bw, bh, label, on, size = 30) => { const box = [x - 4, y - 4, bw + 8, bh + 8], f = c => { rr(c, x, y, bw, bh, 12); c.fill(); };
+		R.raise(c => { rr(c, x - 4, y - 4, bw + 8, bh + 8, 15); c.fill(); }, -7, 5, box); R.c.fillStyle = 'rgba(8,3,1,.55)'; rr(R.c, x - 4, y - 4, bw + 8, bh + 8, 15); R.c.fill();
+		if (!on) { R.c.save(); f(R.c); R.c.clip(); fillTexture(R.c, oak, w, h, '#a87448', .5, .04, true); R.c.restore(); } else R.paint(f, GOLD, 1, .72);
+		R.raise(f, 17, 13, box); R.raise(c => { rr(c, x + 9, y + 9, bw - 18, bh - 18, 7); c.fill(); }, -2.6, 3, box);
+		if (!on) { const e = c => { c.lineWidth = 2; rr(c, x + 8, y + 8, bw - 16, bh - 16, 8); c.stroke(); }; R.paint(e, DEEP, 1, .5); }
+		const t = c => text(c, label, x + bw / 2, y + bh / 2 + size * .34, `700 ${size}px ${FONT}`, { align: 'center', space: 1 }); R.raise(t, on ? -1.5 : 2, 2, box); if (on) R.paint(t, '#2c1204', 0, .15); else R.paint(t, '#f6dba8', .2, .4); };
+	const row = (y, bh, names, pick, size) => { const gap = 16, bw = (IN - gap * (names.length - 1)) / names.length; names.forEach((n, i) => key(L + i * (bw + gap), y, bw, bh, n, i === pick, size)); };
+
+	rule(300, 'KAHRAMANIN'); cards(330, 154, 2, ['#eab65a', '#ffe2a6']); rule(588, 'RAKİBİN'); cards(618, 154, 0, ['#4fc3b4', '#b9f5ea']);
+	rule(876, 'RAKİBİN USTALIĞI'); row(900, 70, ['Çırak', 'Kalfa', 'Usta'], 0, 31); rule(1030, 'ARENA'); row(1054, 70, ['Galata Kulesi', 'Kapalıçarşı', 'Travertenler', 'Fatih Köprüsü'], 0, 25);
+	// başlat: som altın, iki ucunda yıldız
+	{ const y = 1158, bh = 116, box = [L - 8, y - 8, IN + 16, bh + 16], f = c => { rr(c, L, y, IN, bh, 18); c.fill(); }; R.raise(c => { rr(c, L - 6, y - 6, IN + 12, bh + 12, 22); c.fill(); }, -8, 6, box); R.c.fillStyle = 'rgba(8,3,1,.6)'; rr(R.c, L - 6, y - 6, IN + 12, bh + 12, 22); R.c.fill();
+		R.paint(f, '#e6ad4e', 1, .82); R.raise(f, 26, 20, box); const inner = c => { c.lineWidth = 3; rr(c, L + 14, y + 14, IN - 28, bh - 28, 10); c.stroke(); }; R.raise(inner, -3, 2.5, box); const st = c => { for (const x of [L + 78, L + IN - 78]) { c.lineWidth = 5; star(c, x, y + bh / 2, 30); c.stroke(); star(c, x, y + bh / 2, 12); c.fill(); } }; R.raise(st, -4, 4, box); R.paint(st, '#7a4712', 1, .4);
+		const t = c => text(c, 'DÖVÜŞE BAŞLA', w / 2, y + bh / 2 + 20, `700 58px ${FONT}`, { align: 'center', space: 6 }); R.raise(t, -3.5, 3, box); R.paint(t, '#2c1204', 0, .2); }
+	row(1296, 66, ['Hareketler', 'Ayarlar', 'Çıkış'], -1, 28);
+
+	const lit = R.shade({ amb: .40, key: 1.55 }), a = ct(lit); after.forEach(f => f(a)); place(S, lit, 52, 50, 60, 26, .75);
+
+	// --- kahraman levhası
+	const pw = 640, ph = 470, P = new Relief(pw, ph); P.grain = 2.0; P.c.save(); rr(P.c, 0, 0, pw, ph, 20); P.c.clip(); fillTexture(P.c, oak, pw, ph, '#7a5236', .6, .36, true); P.c.restore(); P.raise(c => { rr(c, 0, 0, pw, ph, 20); c.fill(); }, 13, 13);
+	const pb = (c, a, b) => { c.beginPath(); c.roundRect(a, a, pw - 2 * a, ph - 2 * a, 14); c.roundRect(b, b, pw - 2 * b, ph - 2 * b, 10); c.fill('evenodd'); }; P.raise(c => pb(c, 14, 22), 5, 6); P.paint(c => pb(c, 14, 22), GOLD, 1, .75); P.raise(c => { rr(c, 22, 22, pw - 44, ph - 44, 9); c.fill(); }, -5, 7);
+	const nm = c => text(c, 'Battal Gazi', 48, 94, `700 62px ${FONT}`); P.raise(nm, 6, 5); P.paint(nm, '#e8b458', 1, .8);
+	[['Can', .97, '#c2241c'], ['Hız', .79, '#1fa79b']].forEach(([n, v, col], i) => { const y = 154 + i * 34; P.raise(c => { rr(c, 120, y, 470, 18, 9); c.fill(); }, -6, 5); P.c.fillStyle = 'rgba(6,2,1,.7)'; rr(P.c, 120, y, 470, 18, 9); P.c.fill(); const f = c => { rr(c, 122, y + 2, 466 * v, 14, 7); c.fill(); }; P.raise(f, 7, 7); P.paint(f, col, 0, .9, .22); });
+	SKILLS.forEach(([k], i) => { const y = 238 + i * 68, f = c => { rr(c, 48, y, 54, 54, 11); c.fill(); }; P.raise(f, 14, 11); P.paint(f, GOLD, 1, .7); P.raise(c => { rr(c, 55, y + 7, 40, 38, 7); c.fill(); }, -2.5, 4); const t = c => text(c, k, 75, y + 38, `700 34px ${FONT}`, { align: 'center' }); P.raise(t, -3, 2.5); P.paint(t, '#331706', 0, .3); });
+	const pl = P.shade({ amb: .40, key: 1.5 }), b = ct(pl); b.shadowColor = 'rgba(0,0,0,.8)'; b.shadowBlur = 5; b.fillStyle = '#e2c799'; text(b, 'Sabırlı kalkan ustası', 49, 132, `italic 400 27px ${FONT}`); b.fillStyle = '#d9bf90'; text(b, 'Can', 50, 171, `700 25px ${FONT}`); text(b, 'Hız', 50, 205, `700 25px ${FONT}`);
+	SKILLS.forEach(([, n, d], i) => { const y = 238 + i * 68; b.fillStyle = TXT; text(b, n, 122, y + 25, `700 30px ${FONT}`); b.fillStyle = '#bfa479'; text(b, d, 122, y + 51, `400 22px ${FONT}`); });
+	place(S, pl, 1212, 1080, 44, 20, .7);
+	S.fillStyle = '#ffe9c4'; S.shadowColor = 'rgba(0,0,0,.9)'; S.shadowBlur = 8; text(S, 'Fare ya da ok tuşları: seç      Enter: dövüşe başla', W - 48, H - 34, `400 26px ${FONT}`, { align: 'right' });
+});
+</script>

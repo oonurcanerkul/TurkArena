@@ -1,0 +1,15 @@
+/Binaries/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+/Oyun/
+/Content/
+/Import/
+/Fragman/
+/Art/ara*/
+/Art/kayitlar/
+/.vs/
+/.claude/
+/*.sln
+__pycache__/
+*.blend1

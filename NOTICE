@@ -1,0 +1,21 @@
+Türk Arena
+Copyright 2026 oonurcanerkul (https://github.com/oonurcanerkul)
+
+The source code and scripts in this repository are licensed under the
+Apache License, Version 2.0 (see LICENSE).
+
+Not covered by that license: images, audio, video and character designs
+(for example Docs/**/*.jpg, Docs/Muzik, Art/Menu/doku, Art/Menu/yuz,
+Mobil/img, Mobil/snd). All rights reserved, except where a source listed in
+Docs/KAYNAKLAR.md has its own terms.
+
+Kod Apache-2.0 ile lisanslıdır. Görseller, sesler ve karakter tasarımları bu
+lisansa dahil değildir; kendi koşulları olan dış kaynaklar Docs/KAYNAKLAR.md
+içinde yazılıdır, diğerlerinin hakları saklıdır.
+
+Sound recordings used in the game, CC BY 3.0
+(https://creativecommons.org/licenses/by/3.0/), pitch and length changed:
+LiamG_SFX, theuncertainman, JPolito, Slave2theLight (freesound.org).
+
+Unreal and Unreal Engine are trademarks or registered trademarks of Epic
+Games, Inc. This project is not affiliated with Epic Games.

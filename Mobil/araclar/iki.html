@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8"><title>İki telefon denemesi</title>
+<body style="margin:0;background:#333;display:flex;gap:8px;align-items:flex-start">
+<iframe id="a" src="../index.html?ag=bc" style="width:844px;height:390px;border:0"></iframe>
+<iframe id="b" src="../index.html?ag=bc" style="width:390px;height:844px;border:0"></iframe>
+<script>
+// Yatay telefon oda kurar, dik telefon katılır; ikisi de betikle dövüşür. Sonuç window.sonuc içinde.
+const soon = fn => { const c = new MessageChannel(); c.port1.onmessage = fn; c.port2.postMessage(0); }; // arkadaki sekmede yavaşlamaz
+const wait = ms => new Promise(r => { const end = performance.now() + ms; (function look() { performance.now() < end ? soon(look) : r(); })(); }), A = document.getElementById('a').contentWindow, B = document.getElementById('b').contentWindow;
+window.sonuc = { hata: [], anlar: [] };
+window.hiz = 1; let real = performance.now(), sim = real; const clock = () => { const t = performance.now(); sim += (t - real) * hiz; real = t; return sim; }; // hiz: oyun saati kaç kat hızlı
+for (const w of [A, B]) {
+  w.performance.now = clock;
+  w.requestAnimationFrame = cb => { const t = performance.now(); (function look() { performance.now() - t < 16 ? soon(look) : cb(clock()); })(); return 1; };
+  Object.defineProperty(w.document, 'hidden', { get: () => false }); w.addEventListener('error', e => sonuc.hata.push(e.message || String(e.target?.src || e))); w.addEventListener('unhandledrejection', e => sonuc.hata.push('söz: ' + (e.reason?.message || e.reason))); }
+window.oyna = async (one = 'battal', two = 'keloglan', seconds = 14) => {
+  const code = await A.__ta.create(one); await wait(300); B.__ta.joinCode(code, two); await wait(1500); sonuc.kod = code;
+  const end = performance.now() + seconds * 1000; let n = 0;
+  while (performance.now() < end) {
+    A.__ta.stick(n % 6 < 4 ? 1 : 0); B.__ta.stick(n % 6 < 4 ? -1 : 0);
+    A.__ta.press(['light', 'light', 'heavy', 's1', 'dodge'][n % 5]); if (n % 2) B.__ta.press(['light', 'heavy', 's2', 'light'][(n >> 1) % 4]);
+    await wait(420); n++;
+    if (n % 6 === 0) sonuc.anlar.push([A.__ta.state().hp, B.__ta.state().hp, Math.round(A.__ta.state().time), A.__ta.state().round]);
+  }
+  A.__ta.stick(0); B.__ta.stick(0); await wait(700); sonuc.son = [A.__ta.state().hp, B.__ta.state().hp]; return sonuc;
+};
+// Üç turluk maç, yeniden maç, rakibin ayrılması ve aynı kodla dönmesi (oyun saati dört kat hızlı).
+window.tamMac = async (one = 'keloglan', two = 'battal') => {
+  hiz = 4; const out = { turlar: [], hata: sonuc.hata }, text = (w, id) => w.document.getElementById(id).textContent, shown = (w, id) => !w.document.getElementById(id).classList.contains('hidden');
+  const code = await A.__ta.create(one); await wait(200); B.__ta.joinCode(code, two); await wait(900); let n = 0, last = 0; const begin = performance.now();
+  while (!(shown(A, 'rematch') && shown(B, 'rematch')) && performance.now() - begin < 60000) {
+    const a = A.__ta.state(), b = B.__ta.state(); if (a.round !== last) { last = a.round; out.turlar.push([a.round, b.round, a.hp, b.hp]); }
+    A.__ta.stick(1); A.__ta.press(['light', 'light', 'light', 'heavy', 's1', 's2', 'special'][n % 7]); B.__ta.stick(n % 9 < 5 ? -1 : 0); if (n % 3 === 0) B.__ta.press(['light', 'heavy', 's1', 'dodge'][n % 4]); n++; await wait(90);
+  }
+  out.bitti = [text(A, 'toast'), text(B, 'toast'), A.__ta.state().hp, B.__ta.state().hp, Math.round((performance.now() - begin) / 1000) + ' sn'];
+  B.document.getElementById('rematch').click(); await wait(900); out.yeniden = [A.__ta.state().round, A.__ta.state().hp, B.__ta.state().hp, shown(A, 'rematch'), shown(B, 'rematch')];
+  B.document.getElementById('backMenu').click(); await wait(1900); out.ayrildi = [text(A, 'connection'), text(A, 'toast')];
+  B.__ta.joinCode(code, 'attila'); await wait(1200); out.dondu = [text(A, 'connection'), text(B, 'connection'), A.__ta.state().hp, B.__ta.state().hp];
+  B.__ta.press('light'); hiz = 1; return out;
+};
+</script>
