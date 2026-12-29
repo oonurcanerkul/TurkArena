@@ -4,6 +4,8 @@ Türk halk kahramanlarının Galata Meydanı'nda dövüştüğü 1'e 1 dövüş 
 
 *A 1v1 fighting game with Turkish folk heroes, built with Unreal Engine 5.9 and C++, plus a browser version for phones. [English summary below](#english).*
 
+**[▶ Tarayıcıda oyna / Play in the browser](https://oonurcanerkul.github.io/TurkArena/Mobil/)**: telefonu yan çevir, "Bilgisayara karşı"yı seç.
+
 ![Battal Gazi, Keloğlan'a karşı](Docs/Arayuz/dovus.jpg)
 
 | Menü | Attila'nın girişi |
